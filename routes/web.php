@@ -54,3 +54,7 @@ Route::resource('alamat', AlamatController::class)->except(['create', 'show']);
 Route::get('/api/vouchers', function () {
     return \App\Models\Voucher::all();
 });
+
+Route::get('/api/produk', function () {
+    return \App\Models\Produk::all();
+});

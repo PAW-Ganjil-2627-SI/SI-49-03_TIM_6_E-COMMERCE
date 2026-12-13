@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             MasterAdminSeeder::class,
             LayananSeeder::class,
             VoucherSeeder::class,
+            ProdukSeeder::class,
         ]);
 
         // Akun demo (Fathir) — updateOrCreate biar db:seed aman diulang
