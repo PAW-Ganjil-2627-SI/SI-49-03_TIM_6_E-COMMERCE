@@ -49,3 +49,8 @@ Route::delete('/vouchers/{id}', [VoucherController::class, 'destroy'])->name('vo
 Route::get('/form', [ProfilController::class, 'create'])->name('form');
 Route::resource('profil', ProfilController::class)->except(['create', 'show']);
 Route::resource('alamat', AlamatController::class)->except(['create', 'show']);
+
+// Endpoint API publik untuk menampilkan data JSON tanpa login
+Route::get('/api/vouchers', function () {
+    return \App\Models\Voucher::all();
+});
