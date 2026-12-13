@@ -13,7 +13,7 @@
 
         @include('layouts.navigation')
 
-        <form method="POST" action="{{ isset($produk) ? route('produk.update', $produk->id) : route('produk.store') }}">
+        <form method="POST" enctype="multipart/form-data" action="{{ isset($produk) ? route('produk.update', $produk->id) : route('produk.store') }}">
             @csrf
             @if (isset($produk))
                 @method('PUT')
@@ -78,6 +78,17 @@
                 <label for="deskripsi">Deskripsi Produk:</label>
                 <textarea id="deskripsi" name="deskripsi">{{ old('deskripsi', $produk->deskripsi ?? '') }}</textarea>
                 @error('deskripsi') <span class="error">* {{ $message }}</span> @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="foto">Foto Produk (opsional):</label>
+                @if (isset($produk) && $produk->foto)
+                    <div class="produk-preview">
+                        <img src="{{ asset('storage/' . $produk->foto) }}" alt="{{ $produk->nama_produk }}">
+                    </div>
+                @endif
+                <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/gif,image/webp">
+                @error('foto') <span class="error">* {{ $message }}</span> @enderror
             </div>
 
             <div class="button-container">

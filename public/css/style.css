@@ -467,6 +467,24 @@ button,
     display: inline;
 }
 
+.produk-preview {
+    margin-bottom: 10px;
+}
+
+.produk-preview img,
+.produk-foto {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+.produk-preview img {
+    width: 160px;
+    height: 160px;
+}
+
 .table-container {
     overflow-x: auto;
     margin-top: 20px;

@@ -32,6 +32,7 @@
                 <thead>
                     <tr>
                         <th width="5%">No</th>
+                        <th width="10%">Foto</th>
                         <th width="20%">Nama Produk</th>
                         <th width="12%">Merek</th>
                         <th width="15%">Varian</th>
@@ -45,6 +46,13 @@
                     @forelse ($produk as $item)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
+                            <td>
+                                @if ($item->foto)
+                                    <img class="produk-foto" src="{{ asset('storage/' . $item->foto) }}" alt="{{ $item->nama_produk }}">
+                                @else
+                                    <span>-</span>
+                                @endif
+                            </td>
                             <td>
                                 {{ $item->nama_produk }}<br>
                                 <small>{{ ucfirst($item->kategori) }}</small>
@@ -74,7 +82,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8">Belum ada data produk.</td>
+                            <td colspan="9">Belum ada data produk.</td>
                         </tr>
                     @endforelse
                 </tbody>
