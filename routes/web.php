@@ -58,3 +58,8 @@ Route::get('/api/vouchers', function () {
 Route::get('/api/produk', function () {
     return \App\Models\Produk::all();
 });
+
+// API DZAKY
+Route::get('/api/ekspedisi', function () {
+    return Layanan::where('status', 'ON')->get();
+});
