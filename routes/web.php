@@ -63,3 +63,8 @@ Route::get('/api/produk', function () {
 Route::get('/api/ekspedisi', function () {
     return Layanan::where('status', 'ON')->get();
 });
+
+// API Alvin
+Route::get('/api/profil', function () {
+    return \App\Models\ProfilPelanggan::select('id')->get();
+});
