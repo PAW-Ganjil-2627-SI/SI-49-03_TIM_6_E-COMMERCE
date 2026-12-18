@@ -3,7 +3,7 @@
 use App\Http\Controllers\Api\LayananController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth', 'master.admin'])->group(function (): void {
+Route::middleware(['web', 'auth', 'admin'])->group(function (): void {
     Route::apiResource('layanan', LayananController::class)->names([
         'index' => 'api.layanan.index',
         'store' => 'api.layanan.store',
