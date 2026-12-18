@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\EnsureMasterAdmin;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,10 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectUsersTo('/layanan');
+        $middleware->redirectUsersTo('/produk');
 
         $middleware->alias([
-            'master.admin' => EnsureMasterAdmin::class,
             'admin' => EnsureUserIsAdmin::class,
         ]);
     })

@@ -13,7 +13,7 @@ class AuthenticatedSessionController extends Controller
     public function create(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('layanan.index');
+            return redirect()->route('produk.index');
         }
 
         return view('auth.login');
@@ -34,7 +34,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('layanan.index'));
+        return redirect()->route('produk.index');
     }
 
     public function destroy(Request $request): RedirectResponse

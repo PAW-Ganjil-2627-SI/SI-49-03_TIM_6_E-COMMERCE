@@ -9,8 +9,6 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    public const ROLE_MASTER_ADMIN = 'master_admin';
-
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -39,7 +37,7 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return in_array($this->role, ['admin', self::ROLE_MASTER_ADMIN], true);
+        return $this->role === 'admin';
     }
 
     /**

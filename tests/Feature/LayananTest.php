@@ -11,20 +11,21 @@ class LayananTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_page_redirects_to_the_service_list(): void
+    public function test_home_page_redirects_to_the_product_catalog(): void
     {
-        $this->get('/')->assertRedirect('/layanan');
+        $this->actingAsAdmin();
+        $this->get('/')->assertRedirect('/produk');
     }
 
     public function test_service_list_page_loads(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $this->get('/layanan')->assertOk();
     }
 
     public function test_admin_navigation_includes_voucher_and_address_pages(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
 
         $this->get('/layanan')
             ->assertOk()
@@ -61,13 +62,13 @@ class LayananTest extends TestCase
 
     public function test_create_form_loads(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $this->get('/layanan/create')->assertOk();
     }
 
     public function test_api_can_create_a_service(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $response = $this->postJson('/api/layanan', [
             'nama_ekspedisi' => 'Kurir Baru',
             'jenis_layanan' => 'Reguler',
@@ -84,7 +85,7 @@ class LayananTest extends TestCase
 
     public function test_api_accepts_a_tariff_larger_than_a_32_bit_integer(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $tarif = 1000000031231233;
 
         $this->postJson('/api/layanan', [
@@ -101,7 +102,7 @@ class LayananTest extends TestCase
 
     public function test_api_rejects_a_tariff_larger_than_a_php_integer(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $this->postJson('/api/layanan', [
             'nama_ekspedisi' => 'Kurir Besar',
             'jenis_layanan' => 'Reguler',
@@ -114,7 +115,7 @@ class LayananTest extends TestCase
 
     public function test_api_rejects_invalid_service_data(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $this->postJson('/api/layanan', [
             'nama_ekspedisi' => 'Kurir',
             'jenis_layanan' => 'Tidak dikenal',
@@ -126,7 +127,7 @@ class LayananTest extends TestCase
 
     public function test_api_can_show_update_and_delete_a_service(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $layanan = Layanan::create([
             'nama_ekspedisi' => 'JNE',
             'jenis_layanan' => 'Reguler',
@@ -153,7 +154,7 @@ class LayananTest extends TestCase
 
     public function test_web_form_can_create_a_service(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $this->post('/layanan', [
             'nama_ekspedisi' => 'Kurir Web',
             'jenis_layanan' => 'Cargo',
@@ -168,7 +169,7 @@ class LayananTest extends TestCase
 
     public function test_web_can_update_and_delete_a_service(): void
     {
-        $this->actingAsMasterAdmin();
+        $this->actingAsAdmin();
         $layanan = Layanan::create([
             'nama_ekspedisi' => 'JNE',
             'jenis_layanan' => 'Reguler',
@@ -193,10 +194,10 @@ class LayananTest extends TestCase
         $this->assertDatabaseMissing('layanan', ['id' => $layanan->id]);
     }
 
-    private function actingAsMasterAdmin(): void
+    private function actingAsAdmin(): void
     {
         $user = User::factory()->create();
-        $user->role = User::ROLE_MASTER_ADMIN;
+        $user->role = 'admin';
         $user->save();
 
         $this->actingAs($user);

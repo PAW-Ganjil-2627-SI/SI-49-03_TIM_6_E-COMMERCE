@@ -15,7 +15,7 @@ Route::middleware('auth')->group(function (): void {
     });
 });
 
-// Login/logout pakai auth kamu (guest + throttle + MasterAdmin)
+// Login/logout pakai auth kamu (guest + throttle)
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
@@ -26,29 +26,28 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::middleware('master.admin')->group(function (): void {
-        Route::resource('layanan', LayananController::class)->except('show');
-    });
-
     // Katalog Produk (Fathir) — lihat katalog butuh login, tambah/edit/hapus khusus admin
     Route::get('produk', [ProdukController::class, 'index'])->name('produk.index');
 
+    // Khusus admin — user biasa cuma bisa lihat katalog produk
     Route::middleware('admin')->group(function (): void {
         Route::resource('produk', ProdukController::class)->except(['index', 'show']);
+
+        Route::resource('layanan', LayananController::class)->except('show');
+
+        // Voucher & Promo (Rahma)
+        Route::get('/e-commers', [VoucherController::class, 'index'])->name('voucher.index');
+        Route::get('/input-promo', [VoucherController::class, 'manage'])->name('voucher.manage');
+        Route::post('/vouchers', [VoucherController::class, 'store'])->name('voucher.store');
+        Route::put('/vouchers/{id}', [VoucherController::class, 'update'])->name('voucher.update');
+        Route::delete('/vouchers/{id}', [VoucherController::class, 'destroy'])->name('voucher.destroy');
+
+        // Profil Pelanggan & Alamat (Alvin)
+        Route::get('/form', [ProfilController::class, 'create'])->name('form');
+        Route::resource('profil', ProfilController::class)->except(['create', 'show']);
+        Route::resource('alamat', AlamatController::class)->except(['create', 'show']);
     });
 });
-
-// Voucher & Promo (Rahma)
-Route::get('/e-commers', [VoucherController::class, 'index'])->name('voucher.index');
-Route::get('/input-promo', [VoucherController::class, 'manage'])->name('voucher.manage');
-Route::post('/vouchers', [VoucherController::class, 'store'])->name('voucher.store');
-Route::put('/vouchers/{id}', [VoucherController::class, 'update'])->name('voucher.update');
-Route::delete('/vouchers/{id}', [VoucherController::class, 'destroy'])->name('voucher.destroy');
-
-// Profil Pelanggan & Alamat (Alvin)
-Route::get('/form', [ProfilController::class, 'create'])->name('form');
-Route::resource('profil', ProfilController::class)->except(['create', 'show']);
-Route::resource('alamat', AlamatController::class)->except(['create', 'show']);
 
 // Endpoint API publik untuk menampilkan data JSON tanpa login
 Route::get('/api/vouchers', function () {

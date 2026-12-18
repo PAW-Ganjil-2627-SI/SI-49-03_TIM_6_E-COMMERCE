@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Database\Seeders\MasterAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -12,20 +11,20 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_master_admin_can_log_in_and_log_out(): void
+    public function test_admin_can_log_in_and_log_out(): void
     {
         $admin = User::factory()->create([
-            'username' => 'admin1',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('StrongPassword123!'),
+            'username' => 'admin2',
+            'email' => 'admin@test.com',
+            'password' => Hash::make('admin2'),
         ]);
-        $admin->role = User::ROLE_MASTER_ADMIN;
+        $admin->role = 'admin';
         $admin->save();
 
         $this->post('/login', [
-            'username' => 'admin1',
-            'password' => 'StrongPassword123!',
-        ])->assertRedirect('/layanan');
+            'username' => 'admin2',
+            'password' => 'admin2',
+        ])->assertRedirect('/produk');
 
         $this->assertAuthenticatedAs($admin);
 
@@ -36,7 +35,7 @@ class AuthenticationTest extends TestCase
     public function test_authenticated_admin_redirects_from_login_to_the_dashboard(): void
     {
         $admin = User::factory()->create();
-        $admin->role = User::ROLE_MASTER_ADMIN;
+        $admin->role = 'admin';
         $admin->save();
 
         $this->actingAs($admin)
@@ -48,7 +47,7 @@ class AuthenticationTest extends TestCase
     public function test_invalid_credentials_do_not_authenticate(): void
     {
         $this->post('/login', [
-            'username' => 'admin1',
+            'username' => 'admin2',
             'password' => 'incorrect',
         ])->assertSessionHasErrors('username');
 
@@ -69,25 +68,23 @@ class AuthenticationTest extends TestCase
         $this->getJson('/api/layanan')->assertForbidden();
     }
 
-    public function test_api_requires_an_authenticated_master_admin(): void
+    public function test_regular_user_can_only_view_the_product_catalog(): void
     {
-        $this->getJson('/api/layanan')->assertUnauthorized();
+        $user = User::factory()->create();
+        $user->role = 'user';
+        $user->save();
+
+        $this->actingAs($user);
+
+        $this->get('/produk')->assertOk();
+        $this->get('/produk/create')->assertForbidden();
+        $this->get('/layanan')->assertForbidden();
+        $this->get('/e-commers')->assertForbidden();
+        $this->get('/alamat')->assertForbidden();
     }
 
-    public function test_master_admin_seeder_creates_the_configured_admin_account(): void
+    public function test_api_requires_an_authenticated_admin(): void
     {
-        config([
-            'master_admin.name' => 'Master Admin',
-            'master_admin.username' => 'admin1',
-            'master_admin.email' => 'admin@example.com',
-            'master_admin.password' => 'admin1',
-        ]);
-
-        app(MasterAdminSeeder::class)->run();
-
-        $admin = User::where('username', 'admin1')->firstOrFail();
-
-        $this->assertSame(User::ROLE_MASTER_ADMIN, $admin->role);
-        $this->assertTrue(Hash::check('admin1', $admin->password));
+        $this->getJson('/api/layanan')->assertUnauthorized();
     }
 }
